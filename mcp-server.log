@@ -1,0 +1,50 @@
+2026-09-10 14:45:34.430 [debug] Initializing ConfigManager from environment variables
+2026-09-10 14:45:34.434 [debug] Loaded config from environment (sensitive data redacted):
+2026-09-10 14:45:34.437 [debug] {
+  "host": "wiki.corp.adobe.com",
+  "authMethod": "[REDACTED]",
+  "port": 1984,
+  "assetsOutputDir": "./wiki-mcp/assets",
+  "assets": {
+    "extractAssets": false,
+    "outputDir": "./wiki-mcp/assets",
+    "filenamePrefix": "asset-",
+    "createOutputDirs": true,
+    "useAbsolutePath": true,
+    "assetTypes": [
+      "image",
+      "pdf",
+      "document",
+      "attachment",
+      "plantuml"
+    ]
+  }
+}
+2026-09-10 14:45:34.441 [debug] ConfigManager initialized
+2026-09-10 14:45:34.963 [info] Initializing MCP Server...
+2026-09-10 14:45:34.967 [info] 📦 Build ID: build_1781840511242_d6tjjr4e3
+2026-09-10 14:45:34.970 [info] 📦 Version: 1.0.0-1781840511242
+2026-09-10 14:45:34.973 [info] 📦 Build Date: 2026-06-19T03:41:51.242Z
+2026-09-10 14:45:34.977 [info] 📦 Timestamp: 1781840511242
+2026-09-10 14:45:34.989 [debug] Creating authenticated Confluence client via AuthenticationManager
+2026-09-10 14:45:34.991 [debug] Normalized host: wiki.corp.adobe.com
+2026-09-10 14:45:34.994 [info] Using Personal Access Token authentication method
+2026-09-10 14:45:34.998 [info] Confluence client created successfully for host: wiki.corp.adobe.com
+2026-09-10 14:45:35.001 [info] Registered expert-wiki-editing-workflow prompt
+2026-09-10 14:45:35.004 [info] Registered expert-wiki-editor prompt
+2026-09-10 14:45:35.008 [info] Registered plantuml_diagram_creator prompt
+2026-09-10 14:45:35.011 [info] Registered prompts: expert_wiki_editing_workflow, expert_wiki_editor, plantuml_diagram_creator
+2026-09-10 14:45:35.014 [info] Prompt "expert_wiki_editing_workflow" registered: has description=true, has callback=true
+2026-09-10 14:45:35.017 [info] Prompt "expert_wiki_editor" registered: has description=true, has callback=true
+2026-09-10 14:45:35.019 [info] Prompt "plantuml_diagram_creator" registered: has description=true, has callback=true
+2026-09-10 14:45:35.023 [info] MCP Server initialized successfully
+2026-09-10 14:45:35.027 [info] Wiki MCP Server connected via stdio
+2026-09-10 14:45:35.030 [info] Wiki MCP Server started successfully with stdio transport
+2026-09-11 10:34:54.301 [info] Received SIGHUP, initiating graceful shutdown...
+2026-09-11 10:34:54.328 [debug] Starting MCP server cleanup...
+2026-09-11 10:34:54.334 [debug] Closing transport...
+2026-09-11 10:34:54.352 [info] Transport closed successfully
+2026-09-11 10:34:54.356 [debug] Closing MCP server...
+2026-09-11 10:34:54.359 [info] MCP server closed successfully
+2026-09-11 10:34:54.363 [debug] Cleanup completed successfully
+2026-09-11 10:34:54.367 [info] Graceful shutdown complete
