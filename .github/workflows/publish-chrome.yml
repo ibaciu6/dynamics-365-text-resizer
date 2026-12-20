@@ -1,0 +1,77 @@
+name: Publish to Chrome Web Store
+
+# Manual only. Auth is GitHub OIDC -> Workload Identity Federation ->
+# short-lived access token for the publisher-linked service account.
+# No stored Google secret/key. See PUBLISHING.md for one-time setup:
+# repository variables CWS_WIF_PROVIDER, CWS_SERVICE_ACCOUNT,
+# CWS_PUBLISHER_ID, CWS_ITEM_ID, and a protected "chrome-web-store"
+# environment with a required reviewer.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run (package only), status (read-only), upload-only, or publish (submit for review)"
+        type: choice
+        options: [dry-run, status, upload-only, publish]
+        default: dry-run
+      confirm_version:
+        description: "For publish only: type the manifest version being submitted (e.g. 1.0.5)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-web-store-publish
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Sync checks and publish tooling tests
+        run: |
+          node scripts/check.mjs
+          python3 scripts/test_publish.py
+      - name: Dry-run packaging
+        run: ./publish-chrome.sh --dry-run
+      - name: Confirm publish version matches manifest
+        if: inputs.mode == 'publish'
+        env:
+          CONFIRM_VERSION: ${{ inputs.confirm_version }}
+        run: |
+          manifest_version="$(python3 -c "import json; print(json.load(open('chrome/manifest.json'))['version'])")"
+          if [ "$CONFIRM_VERSION" != "$manifest_version" ]; then
+            echo "confirm_version '$CONFIRM_VERSION' != manifest version '$manifest_version'" >&2
+            exit 1
+          fi
+
+  chrome:
+    needs: validate
+    if: inputs.mode != 'dry-run'
+    runs-on: ubuntu-latest
+    environment: chrome-web-store
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Authenticate to Google Cloud (WIF, short-lived token)
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.CWS_WIF_PROVIDER }}
+          service_account: ${{ vars.CWS_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          access_token_lifetime: 1800s
+      - name: Run publish flow
+        env:
+          CWS_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_ITEM_ID: ${{ vars.CWS_ITEM_ID }}
+          MODE: ${{ inputs.mode }}
+        run: ./publish-chrome.sh "--$MODE"

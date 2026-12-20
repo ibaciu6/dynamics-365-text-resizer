@@ -1,0 +1,33 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check + tests
+        run: |
+          node scripts/check.mjs
+          python3 scripts/test_publish.py
+      - name: Build zips (chrome/firefox; edge reuses chrome zip)
+        run: |
+          python3 scripts/package.py chrome
+          python3 scripts/package.py firefox
+          cp dist/*-chrome.zip dist/dynamics-365-text-resizer-$(python3 -c "import json;print(json.load(open('chrome/manifest.json'))['version'])")-edge.zip
+          cd dist && sha256sum *.zip > SHA256SUMS.txt && ls -l
+      - name: Verify tag matches manifest version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('chrome/manifest.json'))['version'])")
+          [ "$GITHUB_REF_NAME" = "v$VERSION" ] || { echo "tag $GITHUB_REF_NAME != v$VERSION"; exit 1; }
+      - name: Publish GitHub release with zips
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('chrome/manifest.json'))['version'])")
+          gh release create "v$VERSION" dist/*.zip dist/SHA256SUMS.txt --title "v$VERSION" --generate-notes || gh release upload "v$VERSION" dist/*.zip dist/SHA256SUMS.txt --clobber

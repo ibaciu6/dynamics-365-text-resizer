@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check + tests
+        run: |
+          node scripts/check.mjs
+          python3 scripts/test_publish.py
+      - name: Build zips (chrome/firefox; edge reuses chrome zip)
+        run: |
+          python3 scripts/package.py chrome
+          python3 scripts/package.py firefox
+          cp dist/*-chrome.zip dist/dynamics-365-text-resizer-$(python3 -c "import json;print(json.load(open('chrome/manifest.json'))['version'])")-edge.zip
+          cd dist && sha256sum *.zip > SHA256SUMS.txt && ls -l
+      - name: Upload zips (best effort)
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: dynamics-365-text-resizer-zips
+          path: dist/
+          retention-days: 3
+          if-no-files-found: error
