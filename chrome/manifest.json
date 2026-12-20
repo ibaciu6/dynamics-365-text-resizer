@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Dynamics 365 Text Resizer",
   "description": "Auto-fits and resizes text fields in Dynamics 365. Configurable minimum height, toggle, and hover highlight.",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "permissions": [
     "storage"
   ],
@@ -38,6 +38,9 @@
     }
   ],
   "icons": {
+    "16": "icon128.png",
+    "32": "icon128.png",
+    "48": "icon128.png",
     "128": "icon128.png"
   },
   "host_permissions": [
@@ -63,7 +66,12 @@
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
+      "16": "icon128.png",
+      "32": "icon128.png",
+      "48": "icon128.png",
       "128": "icon128.png"
     }
-  }
+  },
+  "homepage_url": "https://ibaciu6.github.io/dynamics-365-text-resizer/",
+  "minimum_chrome_version": "116"
 }

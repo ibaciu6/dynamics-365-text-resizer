@@ -35,3 +35,13 @@ This extension collects no user data whatsoever. See [Privacy Policy](https://ib
 ## License
 
 MIT
+
+## Development
+
+Only `manifest.json` and `background.js` differ between builds; keep `content.js`, `popup.html`, and `popup.js` identical in both folders. Before releasing, bump `version` in both manifests, update `CHANGELOG.md`, and run:
+
+```bash
+node scripts/check.mjs
+```
+
+Release scripts (`publish-chrome.sh`, `publish-edge.sh`, `publish-firefox.sh`) package and upload to each store; credentials come from a local secrets file outside the repo, never committed.
