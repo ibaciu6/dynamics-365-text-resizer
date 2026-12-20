@@ -4,3 +4,4 @@ dist/
 *.env
 .secrets.env
 CLAUDE.md
+mcp-server.log
